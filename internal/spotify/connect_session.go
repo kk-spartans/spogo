@@ -39,6 +39,7 @@ type connectSession struct {
 	connectDeviceID string
 	connectionID    string
 	registeredAt    time.Time
+	dealerActive    bool
 }
 
 type connectAuth struct {

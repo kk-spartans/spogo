@@ -104,7 +104,10 @@ func (c *ConnectClient) ensureConnectDevice(ctx context.Context, auth connectAut
 	if c.session.connectDeviceID == "" {
 		c.session.connectDeviceID = randomHex(32)
 	}
-	needs := c.session.connectionID == "" || time.Since(c.session.registeredAt) > connectionTTL
+	needs := c.session.connectionID == ""
+	if !needs && !c.session.dealerActive {
+		needs = time.Since(c.session.registeredAt) > connectionTTL
+	}
 	c.session.mu.Unlock()
 	if !needs {
 		return nil

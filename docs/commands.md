@@ -34,6 +34,7 @@ Apply to every command.
 | `-v`, `--verbose` | off | Accepted; currently no additional tracing. |
 | `-d`, `--debug` | off | Accepted; currently no additional tracing. |
 | `--no-input` | auto when not a TTY | Refuse interactive prompts. |
+| `--no-daemon` | off | Bypass the daemon and run one-shot. |
 
 Env overrides: every global flag has a `SPOGO_<NAME>` env equivalent. Two extras:
 
@@ -41,6 +42,9 @@ Env overrides: every global flag has a `SPOGO_<NAME>` env equivalent. Two extras
 | --- | --- |
 | `SPOGO_TOTP_SECRET_URL` | Override TOTP secret source (`http(s)` or `file://`). |
 | `SPOGO_CONNECT_VERSION` | Override Connect client version sent to playback endpoints. |
+| `SPOGO_SOCKET` | Override the daemon Unix socket path. |
+| `SPOGO_DB` | Override the daemon SQLite database path. |
+| `SPOGO_DAEMON` | Daemon routing: `auto` (default), `on`, `off`. |
 
 ## completion
 
@@ -57,7 +61,6 @@ Load completions for the current session:
 ```bash
 # Bash
 source <(spogo completion bash)
-
 # Zsh
 source <(spogo completion zsh)
 
@@ -67,6 +70,18 @@ spogo completion fish | source
 
 To enable them permanently, add the appropriate command to `~/.bashrc`, `~/.zshrc`, or
 `~/.config/fish/config.fish`.
+
+## daemon
+
+Run the optional per-user daemon in the foreground. See [Daemon](daemon.md) for the database
+schema, event semantics, systemd unit, and Nix / Home Manager setup.
+
+| Command | Purpose |
+| --- | --- |
+| `spogo daemon [--socket <path>] [--db <path>] [--log-level <level>] [--idle-exit <dur>]` | Serve commands over a Unix socket and record push-driven playback events. |
+
+There are no `start` / `stop` / `status` subcommands. Use `systemctl --user` and
+`journalctl --user -u spogo`.
 
 ## auth
 
