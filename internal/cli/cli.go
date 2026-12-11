@@ -19,6 +19,7 @@ type CLI struct {
 
 	Auth       AuthCmd       `kong:"cmd,help='Authentication and cookies.'"`
 	Completion CompletionCmd `kong:"cmd,help='Generate shell completions.'"`
+	Daemon     DaemonCmd     `kong:"cmd,help='Run spogo daemon (foreground).'"`
 	Search     SearchCmd     `kong:"cmd,help='Search Spotify.'"`
 	Track      TrackCmd      `kong:"cmd,help='Track operations.'"`
 	Album      AlbumCmd      `kong:"cmd,help='Album operations.'"`
@@ -61,6 +62,7 @@ type Globals struct {
 	Verbose            bool             `short:"v" help:"Verbose output." env:"SPOGO_VERBOSE"`
 	Debug              bool             `short:"d" help:"Debug output." env:"SPOGO_DEBUG"`
 	NoInput            bool             `help:"Disable prompts." env:"SPOGO_NO_INPUT"`
+	NoDaemon           bool             `name:"no-daemon" help:"Bypass the warm spogo daemon." env:"SPOGO_NO_DAEMON"`
 	Version            kong.VersionFlag `help:"Print version."`
 }
 

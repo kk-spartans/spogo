@@ -20,6 +20,9 @@ coverage.out
 # Go tooling
 /vendor/
 
+# Local daemon dev artifacts
+/.dev/
+
 # Editor/OS
 .DS_Store
 .idea/
@@ -27,3 +30,6 @@ coverage.out
 *.swp
 *.swo
 *~
+
+# Nix build link
+/result

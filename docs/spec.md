@@ -34,6 +34,7 @@ spogo [global flags] <command> [args]
 - `--auth <cookies|oauth>` default: `cookies`; selects the Web API token provider
 - `--spotify-client-id <id>` / `SPOGO_SPOTIFY_CLIENT_ID`
 - `--spotify-redirect-uri <uri>` / `SPOGO_SPOTIFY_REDIRECT_URI`
+- `--no-daemon` bypass daemon routing for this invocation
 - `--no-input`
 
 ## Commands
@@ -43,6 +44,16 @@ spogo [global flags] <command> [args]
 - `spogo completion <shell>`
   - supports `bash`, `zsh`, and `fish`
   - prints shell initialization code to stdout
+
+### daemon
+
+- `spogo daemon [--socket <path>] [--db <path>] [--log-level <level>] [--idle-exit <dur>]`
+  - foreground process; systemd is the control plane (no start/stop/status subcommands)
+  - serves commands over a Unix domain socket (no TCP) with the same output and exit codes
+  - keeps Spotify clients warm and records compact playback events to SQLite
+  - push-driven Connect dealer websocket; no periodic playback or queue polling
+  - defaults: socket `$XDG_RUNTIME_DIR/spogo/spogo.sock`; DB `<config-dir>/spogo/events.db`
+  - routing: `SPOGO_DAEMON=auto` (default, fall back to direct), `on` (require), `off` (`--no-daemon`)
   - derives commands, flags, and argument values from the CLI model
   - does not load Spotify auth, cookies, or profile configuration
 
@@ -181,6 +192,13 @@ spogo [global flags] <command> [args]
 - Overrides:
   - `SPOGO_TOTP_SECRET_URL` (http(s) or `file://...`)
   - `SPOGO_CONNECT_VERSION` (connect playback client version)
+  - `SPOGO_SOCKET` (daemon Unix socket)
+  - `SPOGO_DB` (daemon SQLite database)
+  - `SPOGO_DAEMON` (`auto`, `on`, `off`)
+- Daemon data:
+  - socket: `$XDG_RUNTIME_DIR/spogo/spogo.sock` (fallback `<config-dir>/spogo/run/spogo.sock`)
+  - SQLite: `<config-dir>/spogo/events.db`
+  - tables: `events`, `playback_snapshots`, `queue_context`; no queue items or fetchable metadata
 
 ## Examples
 

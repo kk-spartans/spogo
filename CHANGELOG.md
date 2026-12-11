@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Add an optional per-user daemon: warm Spotify clients over a local Unix socket, with unchanged command output/exit codes and automatic fallback to direct mode.
+- Record compact playback events, playback snapshots, and queue context in SQLite beside spogo's auth storage; queue contents and fetchable metadata are not stored.
+- Drive daemon logging from a persistent Connect dealer websocket with no background polling; commands also trigger a state check.
+- Add a Nix flake (`packages.spogo`, overlay) and a Home Manager module (`programs.spogo.enable`) with a user systemd service.
+
 ## 0.13.3 - 2026-12-05
 
 **Highlights:** Restore Spotify playlist and library operations after the Web API migration, and fix the reachable Go HTTP-server vulnerability GO-2026-6859.

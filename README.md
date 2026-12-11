@@ -22,6 +22,7 @@ Product direction and compatibility policy: [VISION.md](VISION.md).
 - `--json` and `--plain` for scripting
 - Colorized human output (respects `NO_COLOR`, `TERM=dumb`, `--no-color`)
 - Engine switch: `auto` (connect → web → local Spotify.app for playback on macOS), `connect` (internal endpoints), `web` (Web API endpoints; search/info/playback fall back to connect on rate limit)
+- Optional per-user daemon: warm clients over a local Unix socket with push-driven SQLite playback events
 
 ## Cookies and OAuth
 
@@ -69,6 +70,27 @@ spogo play spotify:track:7hQJA50XrCWABAu5v6QZ4i
 spogo status
 ```
 
+## Daemon (optional)
+
+`spogo daemon` is a foreground per-user process that keeps Spotify clients warm and records
+compact playback events to SQLite. Normal commands use it when available and fall back to direct
+mode otherwise; output and exit codes are unchanged.
+
+```bash
+spogo daemon                    # run in the foreground
+systemctl --user enable --now spogo
+SPOGO_DAEMON=off spogo status   # force one-shot mode
+```
+
+- Unix socket: `$XDG_RUNTIME_DIR/spogo/spogo.sock`
+- SQLite: `~/.config/spogo/events.db` (beside auth/config storage)
+- Push-driven: a persistent Connect dealer websocket triggers state fetches; there is no polling
+- Stores only transitions, compact playback state, and queue context. Queue items and fetchable
+  metadata are never stored.
+
+See [Daemon](docs/daemon.md) for flags, event semantics, the systemd unit, and the Nix flake /
+Home Manager module.
+
 ## Usage
 
 ```bash
@@ -89,16 +111,21 @@ Global flags:
 - `--spotify-redirect-uri <uri>` registered loopback OAuth redirect URI
 - `--json` / `--plain`
 - `--no-color`
+- `--no-daemon` bypass the daemon and run one-shot
 - `-q, --quiet` / `-v, --verbose` / `-d, --debug`
 
 Env overrides:
 
 - `SPOGO_TOTP_SECRET_URL` override TOTP secret source (http(s) or `file://...`)
 - `SPOGO_CONNECT_VERSION` override connect client version sent to playback endpoints
+- `SPOGO_SOCKET` override daemon socket path
+- `SPOGO_DB` override daemon SQLite path
+- `SPOGO_DAEMON` daemon routing: `auto`, `on`, or `off`
 
 Commands:
 
 - `completion bash|zsh|fish`
+- `daemon` (foreground; run under systemd)
 - `auth status|import|paste|clear`
 - `auth oauth login|status|clear`
 - `search track|album|artist|playlist|show|episode`
